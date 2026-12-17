@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shirpur Airport METAR & Flight Performance Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .font-mono-num {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .sheet-cell {
+            border: 1px solid #94a3b8;
+        }
+        .section-bar {
+            background-color: #334155;
+            color: #ffffff;
+            letter-spacing: 0.08em;
+        }
+        .badge-metar {
+            background-color: #dbeafe;
+            color: #1d4ed8;
+        }
+                <!-- TAKE-OFF DIST. (GR & GR + 50 FT) -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">TAKE-OFF DIST.</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR / 50FT</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
+                    <span id="toDistDisplay" class="font-mono-num font-extrabold text-base sm:text-lg text-violet-900">—</span>
+                    <span id="toNoteDisplay" class="text-[10px] font-medium text-slate-500">GR &amp; GR + 50 ft</span>
+                </div>
+
+                <!-- ACCL. STOP (-) -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">ACCL. STOP</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold bg-slate-200 text-slate-600">N/A</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center items-center min-h-[64px] bg-slate-50">
+                    <span class="font-mono-num font-extrabold text-xl text-slate-500">-</span>
+                </div>
+
+                <!-- LDG DIST. (GR & GR + 50 FT) -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">LDG DIST.</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR / 50FT</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
+                    <span id="ldgDistDisplay" class="font-mono-num font-extrabold text-base sm:text-lg text-violet-900">—</span>
+                    <span id="ldgNoteDisplay" class="text-[10px] font-medium text-slate-500">GR &amp; GR + 50 ft</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">METAR &amp; Flight Performance Calculator</h1>
+                <p class="text-xs text-slate-300 mt-0.5">Runways: RWY 09 (090°) / RWY 27 (270°) • Field Elevation: <span class="font-mono-num font-semibold text-white">604 ft MSL</span></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+                <button id="loadExampleBtn" type="button" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-xs font-bold text-white transition shadow-sm cursor-pointer">
+                    Load Example METAR
+                </button>
+                <button id="shareLinkBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-xs font-bold text-white transition shadow-sm cursor-pointer">
+                    Share Link
+                </button>
+                <button id="clearAllBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-600 hover:bg-slate-500 active:bg-slate-700 text-xs font-bold text-white transition shadow-sm cursor-pointer">
+                    Clear Sheet
+                </button>
+            </div>
+        </header>
+
+        <!-- Single METAR Input & Controls Bar -->
+        <section class="bg-white rounded-xl p-4 shadow-sm border border-slate-300 space-y-3 no-print">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <label for="metarInput" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    Paste METAR Here
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-user">USER</span>
+                </label>
+                <span id="metarStatus" class="text-xs font-semibold text-slate-400">Waiting for METAR...</span>
+            </div>
+            <textarea id="metarInput" rows="2" placeholder="Paste raw METAR (e.g. METAR SHIRPUR 171230Z 020/03KT 5000HZ NSC 27/11 Q1013 NOSIG=) to auto-fill the sheet..." class="w-full font-mono-num text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition resize-none"></textarea>
+
+            <!-- Aircraft & Surface Options -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div>
+                    <label for="aircraftSelect" class="block text-[11px] font-bold uppercase tracking-wide text-slate-600 mb-1">Aircraft Type</label>
+                    <select id="aircraftSelect" class="w-full text-sm font-bold bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="C172S" selected>Cessna C172S (Nav III G1000)</option>
+                        <option value="C172R">Cessna C172R</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="surfaceSelect" class="block text-[11px] font-bold uppercase tracking-wide text-slate-600 mb-1">Runway Surface</label>
+                    <select id="surfaceSelect" class="w-full text-sm font-semibold bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="paved" selected>Paved (Level, Dry)</option>
+                        <option value="grass">Dry Grass (+15% TO / +45% LDG GR)</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <div class="w-full flex items-center justify-between bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs">
+                        <span class="font-bold text-slate-600 uppercase">Legend:</span>
+                        <div class="flex flex-wrap gap-1">
+                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-metar">METAR</span>
+                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-calc">CALC</span>
+                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-user">USER</span>
+                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-poh">POH</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PHYSICAL FLIGHT-PLANNING SHEET -->
+        <main class="bg-white rounded-xl shadow-md border-2 border-slate-600 overflow-hidden">
+
+            <!-- SECTION 1: WEATHER INFO. -->
+            <div class="section-bar px-4 py-2 flex items-center justify-between">
+                <h2 class="text-sm sm:text-base font-extrabold uppercase">WEATHER INFO.</h2>
+                <span id="weatherTrendBadge" class="text-[11px] font-mono-num font-bold px-2 py-0.5 rounded bg-slate-600 text-slate-100">SHIRPUR AIRPORT</span>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4">
+                <!-- WIND -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">WIND</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-metar">METAR</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="windDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span id="windDetailDisplay" class="text-[11px] text-slate-500">Dir / Speed (kt)</span>
+                </div>
+
+                <!-- RWY -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">RWY</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-calc">AUTO</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px] bg-blue-50/50">
+                    <span id="rwyDisplay" class="font-mono-num font-extrabold text-lg text-blue-900">—</span>
+                    <span id="rwyHdgDisplay" class="text-[11px] font-medium text-blue-700">Heading: —</span>
+                </div>
+
+                <!-- QNH -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">QNH</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-metar">METAR</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="qnhDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span id="qnhInHgDisplay" class="text-[11px] text-slate-500">inHg: —</span>
+                </div>
+
+                <!-- VISIBILITY -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">VISIBILITY</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-metar">METAR</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="visDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span id="wxPhenomDisplay" class="text-[11px] text-slate-500">Weather: —</span>
+                </div>
+
+                <!-- TEMP / DEW PT -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">TEMP / DEW PT</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-metar">METAR</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="tempDewDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span id="isaDevDisplay" class="text-[11px] text-slate-500">ISA dev: —</span>
+                </div>
+
+                <!-- CEILING -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">CEILING</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-metar">METAR</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="ceilingDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span id="cloudsDisplay" class="text-[11px] text-slate-500">Clouds: —</span>
+                </div>
+
+                <!-- PRESS. ALT -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">PRESS. ALT</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-calc">CALC</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px] bg-emerald-50/40">
+                    <span id="paDisplay" class="font-mono-num font-bold text-base text-emerald-900">—</span>
+                    <span class="text-[11px] text-slate-500">Elev + (1013−QNH)×30</span>
+                </div>
+
+                <!-- DENSITY ALT -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">DENSITY ALT</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-calc">CALC</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px] bg-emerald-50/40">
+                    <span id="daDisplay" class="font-mono-num font-bold text-base text-emerald-900">—</span>
+                    <span class="text-[11px] text-slate-500">PA + 120×(OAT−ISA)</span>
+                </div>
+            </div>
+
+            <!-- SECTION 2: PERFORMANCE -->
+            <div class="section-bar px-4 py-2 flex items-center justify-between border-t-2 border-slate-600">
+                <h2 class="text-sm sm:text-base font-extrabold uppercase">PERFORMANCE</h2>
+                <span id="perfAircraftBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-600 text-slate-100">Cessna C172S (POH 172SPHBUS-00)</span>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-6">
+                <!-- HEADWIND -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">HEADWIND</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-calc">CALC</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[60px]">
+                    <span id="hwDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span id="hwTypeDisplay" class="text-[11px] text-slate-500">HW / TW (kt)</span>
+                </div>
+
+                <!-- X-WIND -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">X-WIND</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-calc">CALC</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[60px]">
+                    <span id="xwDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span id="xwDirDisplay" class="text-[11px] text-slate-500">Direction</span>
+                </div>
+
+                <!-- TOW -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">TOW</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-user">USER</span>
+                </div>
+                <div class="sheet-cell p-2 flex items-center gap-1 min-h-[60px] bg-amber-50/50">
+                    <input id="towInput" type="number" value="" placeholder="lbs" min="1000" max="3000" step="1" class="w-full font-mono-num font-bold text-base text-slate-900 bg-white border border-amber-400 rounded px-2 py-1.5 focus:outline-none focus:ring-2 focus:ring-amber-500 text-right">
+                    <span class="text-xs font-bold text-slate-700 shrink-0">lbs</span>
+                </div>
+
+                <!-- TAKE-OFF DIST. (GR ONLY) -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">TAKE-OFF DIST.</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
+                    <span id="toDistDisplay" class="font-mono-num font-extrabold text-lg text-violet-900">—</span>
+                    <span id="toNoteDisplay" class="text-[10px] font-medium text-slate-500">Ground Roll only</span>
+                </div>
+
+                <!-- ACCL. STOP (-) -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">ACCL. STOP</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold bg-slate-200 text-slate-600">N/A</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center items-center min-h-[64px] bg-slate-50">
+                    <span class="font-mono-num font-extrabold text-xl text-slate-500">-</span>
+                </div>
+
+                <!-- LDG DIST. (GR ONLY) -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">LDG DIST.</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
+                    <span id="ldgDistDisplay" class="font-mono-num font-extrabold text-lg text-violet-900">—</span>
+                    <span id="ldgNoteDisplay" class="text-[10px] font-medium text-slate-500">Ground Roll only</span>
+                </div>
+
+                <!-- VX -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">V<sub>X</sub></span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">POH</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="vxDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span class="text-[11px] text-slate-500">Best Angle</span>
+                </div>
+
+                <!-- GLIDE -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">GLIDE</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">POH</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="glideDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span class="text-[11px] text-slate-500">Best Glide</span>
+                </div>
+
+                <!-- VY -->
+                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
+                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">V<sub>Y</sub></span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">POH</span>
+                </div>
+                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[56px]">
+                    <span id="vyDisplay" class="font-mono-num font-bold text-base text-slate-900">—</span>
+                    <span class="text-[11px] text-slate-500">Best Rate</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- Advisory / Safety Warning Banner -->
+        <div id="advisoryBox" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium border space-y-1"></div>
+
+        <!-- Share Link Status Banner -->
+        <div id="shareToast" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900"></div>
+
+        <!-- Footer -->
+        <footer class="text-center text-xs text-slate-500 pb-4">
+            Flight-planning aid only. Not a replacement for the approved aircraft POH/AFM or official weather briefing. Always verify figures prior to flight.
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. AIRPORT CONFIGURATION (SHIRPUR AIRPORT)
+        // ============================================================
+        const FIELD_ELEVATION_FT = 604; // Actual Shirpur Airport elevation (ft MSL)
+        const RWY_HDG = {
+            '09': 90,
+            '27': 270
+        };
+
+        // ============================================================
+        // 2. INDEPENDENT AIRCRAFT POH DATABASES
+        // ============================================================
+        const PA_GRID = [0, 2000, 4000, 6000, 8000];
+        const OAT_GRID = [0, 10, 20, 30, 40];
+
+        const POH_DB = {
+            // Built-in Cessna 172S Nav III (G1000) POH (172SPHBUS-00)
+            C172S: {
+                name: 'Cessna C172S (POH 172SPHBUS-00)',
+                maxTow: 2550,
+                hasTables: true,
+                weights: [2200, 2400, 2550],
+                // Figure 5-5: Take-off Distance Ground Roll (ft)
+                toGR: {
+                    2200: [
+            // Landing Distance (Ground Roll & GR + 50 ft)
+            if (pa !== null && parsed.oat !== null) {
+                const ldgRes = interp2D(ac.ldgGR, pa, parsed.oat);
+                let ldgVal = ldgRes.value;
+                if (hasTow && towVal <= ac.maxTow) {
+                    ldgVal *= (towVal / ac.maxTow);
+                }
+                if (headwindKt !== null) ldgVal = applyWindFactor(ldgVal, headwindKt);
+                if (surface === 'grass') ldgVal *= 1.45; // POH dry grass landing ground roll factor (+45%)
+                // C172S POH Figure 5-11 50 ft total landing distance ratio (~1.81x ground roll)
+                const ldgGrRounded = Math.round(ldgVal);
+                const ldg50Rounded = Math.round(ldgVal * 1.81);
+                el.ldgDistDisplay.textContent = `${ldgGrRounded.toLocaleString()} / ${ldg50Rounded.toLocaleString()} ft`;
+                const ldgWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
+                const ldgWeightTag = hasTow && towVal <= ac.maxTow ? ' • Wt corr.' : '';
+                el.ldgNoteDisplay.textContent = (ldgRes.isInterpolated ? 'GR / +50ft (Interp.)' : 'GR / +50ft (Pub.)') + ldgWeightTag + ldgWindTag;
+            } else {
+                el.ldgDistDisplay.textContent = '—';
+                el.ldgNoteDisplay.textContent = 'GR & GR + 50 ft';
+            }
+
+            // Take-off Distance (Ground Roll & GR + 50 ft)
+            if (hasTow && pa !== null && parsed.oat !== null) {
+                if (towVal > ac.maxTow) {
+                    warnings.push(`TOW (${towVal} lbs) exceeds ${acKey} max takeoff weight of ${ac.maxTow} lbs.`);
+                    critical = true;
+                }
+                const toRes = interpTakeoffGR(ac, towVal, pa, parsed.oat);
+                let toVal = toRes.value;
+                if (headwindKt !== null) toVal = applyWindFactor(toVal, headwindKt);
+                if (surface === 'grass') toVal *= 1.15;
+                // C172S POH Figure 5-5 50 ft obstacle clearance ratio (~1.79x ground roll)
+                const toGrRounded = Math.round(toVal);
+                const to50Rounded = Math.round(toVal * 1.79);
+                el.toDistDisplay.textContent = `${toGrRounded.toLocaleString()} / ${to50Rounded.toLocaleString()} ft`;
+                const toWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
+                el.toNoteDisplay.textContent = (toRes.belowMin
+                    ? 'GR / +50ft (<2200 lb)'
+                    : (toRes.isInterpolated ? 'GR / +50ft (Interp.)' : 'GR / +50ft (Pub.)')) + toWindTag;
+                if (toRes.belowMin) {
+                    warnings.push(`TOW (${towVal} lbs) is below the C172S POH table minimum (2,200 lbs) — distance is estimated; verify with approved POH.`);
+                }
+            } else {
+                el.toDistDisplay.textContent = '—';
+                el.toNoteDisplay.textContent = 'GR & GR + 50 ft';
+                if (!hasTow && pa !== null && parsed.oat !== null) {
+                    warnings.push('Enter TOW (lbs) to calculate Take-Off Ground Roll & +50 ft distance.');
+                }
+            }
+        };
+
+        // Weather phenomenon code dictionary
+        const WX_CODES = {
+            HZ: 'Haze',
+            BR: 'Mist',
+            FG: 'Fog',
+            FU: 'Smoke',
+            DU: 'Widespread Dust',
+            SA: 'Sand',
+            RA: 'Rain',
+            DZ: 'Drizzle',
+            TS: 'Thunderstorm',
+            SN: 'Snow',
+            GR: 'Hail',
+            SQ: 'Squalls'
+        };
+
+        // ============================================================
+        // 3. DOM REFERENCES
+        // ============================================================
+        const el = {
+            metarInput: document.getElementById('metarInput'),
+            aircraftSelect: document.getElementById('aircraftSelect'),
+            surfaceSelect: document.getElementById('surfaceSelect'),
+            towInput: document.getElementById('towInput'),
+            metarStatus: document.getElementById('metarStatus'),
+            weatherTrendBadge: document.getElementById('weatherTrendBadge'),
+            perfAircraftBadge: document.getElementById('perfAircraftBadge'),
+            advisoryBox: document.getElementById('advisoryBox'),
+            shareToast: document.getElementById('shareToast'),
+            shareLinkBtn: document.getElementById('shareLinkBtn'),
+            windDetailDisplay: document.getElementById('windDetailDisplay'),
+            rwyDisplay: document.getElementById('rwyDisplay'),
+            rwyHdgDisplay: document.getElementById('rwyHdgDisplay'),
+            qnhDisplay: document.getElementById('qnhDisplay'),
+            qnhInHgDisplay: document.getElementById('qnhInHgDisplay'),
+            visDisplay: document.getElementById('visDisplay'),
+            wxPhenomDisplay: document.getElementById('wxPhenomDisplay'),
+            tempDewDisplay: document.getElementById('tempDewDisplay'),
+            isaDevDisplay: document.getElementById('isaDevDisplay'),
+            ceilingDisplay: document.getElementById('ceilingDisplay'),
+            cloudsDisplay: document.getElementById('cloudsDisplay'),
+            paDisplay: document.getElementById('paDisplay'),
+            daDisplay: document.getElementById('daDisplay'),
+
+            hwDisplay: document.getElementById('hwDisplay'),
+            hwTypeDisplay: document.getElementById('hwTypeDisplay'),
+            xwDisplay: document.getElementById('xwDisplay'),
+            xwDirDisplay: document.getElementById('xwDirDisplay'),
+            toDistDisplay: document.getElementById('toDistDisplay'),
+            toNoteDisplay: document.getElementById('toNoteDisplay'),
+            ldgDistDisplay: document.getElementById('ldgDistDisplay'),
+            ldgNoteDisplay: document.getElementById('ldgNoteDisplay'),
+            vxDisplay: document.getElementById('vxDisplay'),
+            glideDisplay: document.getElementById('glideDisplay'),
+            vyDisplay: document.getElementById('vyDisplay')
+        };
+
+        // ============================================================
+        // 4. INTERPOLATION HELPERS
+        // ============================================================
+        function lerp(a, b, t) {
+            return a + (b - a) * t;
+        }
+
+        function findBounds(arr, val) {
+            if (val <= arr[0]) return [0, 0, 0, false];
+            if (val >= arr[arr.length - 1]) return [arr.length - 1, arr.length - 1, 0, false];
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (val === arr[i]) return [i, i, 0, false];
+                if (val === arr[i + 1]) return [i + 1, i + 1, 0, false];
+                if (val > arr[i] && val < arr[i + 1]) {
+                    return [i, i + 1, (val - arr[i]) / (arr[i + 1] - arr[i]), true];
+                }
+            }
+            return [0, 0, 0, false];
+        }
+
+        function interp2D(table, pa, oat) {
+            const [p0, p1, tp, pInterp] = findBounds(PA_GRID, pa);
+            const [t0, t1, tt, tInterp] = findBounds(OAT_GRID, oat);
+            const i0 = lerp(table[p0][t0], table[p0][t1], tt);
+            const i1 = lerp(table[p1][t0], table[p1][t1], tt);
+            return { value: lerp(i0, i1, tp), isInterpolated: pInterp || tInterp };
+        }
+
+        function interpTakeoffGR(aircraft, weight, pa, oat) {
+            const wArr = aircraft.weights;
+            if (weight < wArr[0]) {
+                // Extrapolate smoothly below lowest POH table weight using the 2200–2400 lb slope
+                const r0 = interp2D(aircraft.toGR[wArr[0]], pa, oat);
+                const r1 = interp2D(aircraft.toGR[wArr[1]], pa, oat);
+                const t = (weight - wArr[0]) / (wArr[1] - wArr[0]);
+                return {
+                    value: Math.max(200, lerp(r0.value, r1.value, t)),
+                    isInterpolated: true,
+                    belowMin: true
+                };
+            }
+            const [w0, w1, tw, wInterp] = findBounds(wArr, weight);
+            const r0 = interp2D(aircraft.toGR[wArr[w0]], pa, oat);
+            const r1 = interp2D(aircraft.toGR[wArr[w1]], pa, oat);
+            return {
+                value: lerp(r0.value, r1.value, tw),
+                isInterpolated: wInterp || r0.isInterpolated || r1.isInterpolated,
+                belowMin: false
+            };
+        }
+
+        function applyWindFactor(dist, headwindKt) {
+            if (headwindKt >= 0) {
+                return dist * Math.max(1 - 0.10 * (headwindKt / 9), 0.5);
+            }
+            const tw = Math.min(Math.abs(headwindKt), 10);
+            return dist * (1 + 0.10 * (tw / 2));
+        }
+
+        // ============================================================
+        // 5. METAR PARSER
+        // ============================================================
+        function parseMETAR(raw) {
+            const text = (raw || '').trim().toUpperCase().replace(/=+$/, '');
+            if (!text) return null;
+
+            const out = {
+                windDir: null,
+                windKt: null,
+                windGust: null,
+                variableWind: false,
+                visibility: null,
+                cavok: /\bCAVOK\b/.test(text),
+                wxList: [],
+                clouds: [],
+                ceilingFt: null,
+                oat: null,
+                dew: null,
+                qnhHpa: null,
+                trend: null
+            };
+
+            // Wind: supports 020/03KT, 02003KT, 28008G15KT, VRB03KT, 00000KT
+            const windMatch = text.match(/\b(\d{3}|VRB)\/?(\d{2,3})(?:G(\d{2,3}))?KT\b/);
+            if (windMatch) {
+                if (windMatch[1] === 'VRB') {
+                    out.variableWind = true;
+                } else {
+                    out.windDir = parseInt(windMatch[1], 10);
+                }
+                out.windKt = parseInt(windMatch[2], 10);
+                if (windMatch[3]) out.windGust = parseInt(windMatch[3], 10);
+            }
+
+            // Visibility: e.g. 5000HZ, 5000, 9999
+            const visMatch = text.match(/\b(\d{4})([A-Z]{2})?\b/);
+            if (out.cavok) {
+                out.visibility = 'CAVOK (≥10 km)';
+            } else if (visMatch) {
+                const meters = parseInt(visMatch[1], 10);
+                out.visibility = meters === 9999 ? '10 km or more' : `${meters} m`;
+                if (visMatch[2] && WX_CODES[visMatch[2]]) {
+                    out.wxList.push(WX_CODES[visMatch[2]]);
+                }
+            }
+
+            // Additional standalone weather tokens
+            Object.entries(WX_CODES).forEach(([code, label]) => {
+                const re = new RegExp(`\\b(?:\\+|-|VC)?${code}\\b`);
+                if (re.test(text) && !out.wxList.includes(label)) {
+                    out.wxList.push(label);
+                }
+            });
+
+            // Clouds & Ceiling
+            if (out.cavok) {
+                out.clouds.push('CAVOK');
+            } else {
+                const clearTokens = ['NSC', 'NCD', 'SKC', 'CLR'];
+                clearTokens.forEach(tok => {
+                    if (new RegExp(`\\b${tok}\\b`).test(text)) out.clouds.push(tok);
+                });
+
+                const layerRegex = /\b(FEW|SCT|BKN|OVC|VV)(\d{3}|\/\/\/)\b/g;
+                let m;
+                while ((m = layerRegex.exec(text)) !== null) {
+                    const type = m[1];
+                    const h = m[2];
+                    out.clouds.push(`${type}${h}`);
+                    if ((type === 'BKN' || type === 'OVC' || type === 'VV') && h !== '///') {
+                        const ft = parseInt(h, 10) * 100;
+                        if (out.ceilingFt === null || ft < out.ceilingFt) out.ceilingFt = ft;
+                    }
+                }
+            }
+
+            // Temp / Dewpoint: e.g. 27/11, M02/M05
+            const tempMatch = text.match(/\b(M?\d{2})\/(M?\d{2})\b/);
+            if (tempMatch) {
+                const parseT = s => s.startsWith('M') ? -parseInt(s.slice(1), 10) : parseInt(s, 10);
+                out.oat = parseT(tempMatch[1]);
+                out.dew = parseT(tempMatch[2]);
+            }
+
+            // QNH: Q1013 or A2992
+            const qMatch = text.match(/\bQ(\d{4})\b/);
+            const aMatch = text.match(/\bA(\d{4})\b/);
+            if (qMatch) {
+                out.qnhHpa = parseInt(qMatch[1], 10);
+            } else if (aMatch) {
+                out.qnhHpa = Math.round((parseInt(aMatch[1], 10) / 100) * 33.8639);
+            }
+
+            // Trend
+            const trendMatch = text.match(/\b(NOSIG|BECMG|TEMPO)\b/);
+            if (trendMatch) out.trend = trendMatch[1];
+
+            return out;
+        }
+
+        // ============================================================
+        // 6. MAIN RECALCULATION
+        // ============================================================
+        function setAdvisories(list, isCritical = false) {
+            if (!list.length) {
+                el.advisoryBox.classList.add('hidden');
+                el.advisoryBox.innerHTML = '';
+                return;
+            }
+            const cls = isCritical
+                ? 'bg-red-50 border-red-300 text-red-900'
+                : 'bg-amber-50 border-amber-300 text-amber-900';
+            el.advisoryBox.className = `rounded-xl p-3 text-xs sm:text-sm font-medium border space-y-1 ${cls}`;
+            el.advisoryBox.innerHTML = list.map(t => `<div>• ${t}</div>`).join('');
+        }
+
+        function updateSheet() {
+            const acKey = el.aircraftSelect.value;
+            const ac = POH_DB[acKey];
+            const surface = el.surfaceSelect.value;
+            const towVal = parseFloat(el.towInput.value);
+            const hasTow = !isNaN(towVal) && towVal > 0;
+            const parsed = parseMETAR(el.metarInput.value);
+
+            el.perfAircraftBadge.textContent = ac.name;
+            // Weight-adjust V-speeds when TOW is entered: V = V_max * sqrt(TOW / maxTow)
+            const baseVx = parseFloat(ac.speeds.vx);
+            const baseVy = parseFloat(ac.speeds.vy);
+            const baseGlide = parseFloat(ac.speeds.glide);
+            if (hasTow && towVal <= ac.maxTow) {
+                const factor = Math.sqrt(towVal / ac.maxTow);
+                el.vxDisplay.textContent = `${Math.round(baseVx * factor)} KIAS`;
+                el.vyDisplay.textContent = `${Math.round(baseVy * factor)} KIAS`;
+                el.glideDisplay.textContent = `${Math.round(baseGlide * factor)} KIAS`;
+            } else {
+                el.vxDisplay.textContent = ac.speeds.vx;
+                el.glideDisplay.textContent = ac.speeds.glide;
+                el.vyDisplay.textContent = ac.speeds.vy;
+            }
+
+            const warnings = [];
+            let critical = false;
+
+            if (!parsed) {
+                el.metarStatus.textContent = 'Waiting for METAR...';
+                el.metarStatus.className = 'text-xs font-semibold text-slate-400';
+                el.weatherTrendBadge.textContent = 'SHIRPUR AIRPORT';
+
+                el.windDisplay.textContent = '—';
+                el.windDetailDisplay.textContent = 'Dir / Speed (kt)';
+                el.rwyDisplay.textContent = '—';
+                el.rwyHdgDisplay.textContent = 'Heading: —';
+                el.qnhDisplay.textContent = '—';
+                el.qnhInHgDisplay.textContent = 'inHg: —';
+                el.visDisplay.textContent = '—';
+                el.wxPhenomDisplay.textContent = 'Weather: —';
+                el.tempDewDisplay.textContent = '—';
+                el.isaDevDisplay.textContent = 'ISA dev: —';
+                el.ceilingDisplay.textContent = '—';
+                el.cloudsDisplay.textContent = 'Clouds: —';
+                el.paDisplay.textContent = '—';
+                el.daDisplay.textContent = '—';
+
+                el.hwDisplay.textContent = '—';
+                el.hwTypeDisplay.textContent = 'HW / TW (kt)';
+                el.xwDisplay.textContent = '—';
+                el.xwDirDisplay.textContent = 'Direction';
+                el.toDistDisplay.textContent = '—';
+                el.toNoteDisplay.textContent = 'Ground Roll only';
+                el.ldgDistDisplay.textContent = '—';
+                el.ldgNoteDisplay.textContent = 'Ground Roll only';
+
+                setAdvisories([]);
+                return;
+            }
+
+            el.metarStatus.textContent = 'METAR decoded & applied';
+            el.metarStatus.className = 'text-xs font-bold text-emerald-700';
+            el.weatherTrendBadge.textContent = parsed.trend ? `TREND: ${parsed.trend}` : 'SHIRPUR AIRPORT';
+
+            // Wind & Automatic Runway Selection
+            let activeRwy = null;
+            let headwindKt = null;
+
+            if (parsed.windKt === 0) {
+                el.windDisplay.textContent = 'CALM';
+                el.windDetailDisplay.textContent = '000° / 00 KT';
+                el.rwyDisplay.textContent = 'MANUAL';
+                el.rwyHdgDisplay.textContent = 'Calm wind — verify runway';
+                el.hwDisplay.textContent = '0.0 kt';
+                el.hwTypeDisplay.textContent = 'Calm';
+                el.xwDisplay.textContent = '0.0 kt';
+                el.xwDirDisplay.textContent = 'None';
+                warnings.push('Wind is calm — verify active runway manually.');
+            } else if (parsed.variableWind || parsed.windDir === null) {
+                el.windDisplay.textContent = parsed.variableWind
+                    ? `VRB ${String(parsed.windKt).padStart(2, '0')}${parsed.windGust ? 'G' + parsed.windGust : ''} KT`
+                    : '—';
+                el.windDetailDisplay.textContent = 'Variable / Unavailable';
+                el.rwyDisplay.textContent = 'MANUAL';
+                el.rwyHdgDisplay.textContent = 'Verify runway manually';
+                el.hwDisplay.textContent = '—';
+                el.hwTypeDisplay.textContent = 'Manual check';
+                el.xwDisplay.textContent = '—';
+                el.xwDirDisplay.textContent = 'Manual check';
+                warnings.push('Wind direction is variable or unavailable — runway selection requires manual verification.');
+            } else {
+                const dirStr = String(parsed.windDir).padStart(3, '0');
+                const spdStr = String(parsed.windKt).padStart(2, '0');
+                el.windDisplay.textContent = `${dirStr}° / ${spdStr}${parsed.windGust ? 'G' + parsed.windGust : ''} KT`;
+                el.windDetailDisplay.textContent = parsed.windGust ? `Gusting ${parsed.windGust} KT` : 'Steady wind';
+
+                // Rule: 180°–359° => RWY 27 (270°); 000°–179° => RWY 09 (090°)
+                activeRwy = (parsed.windDir >= 180 && parsed.windDir <= 359) ? '27' : '09';
+                const rwyHdg = RWY_HDG[activeRwy];
+                el.rwyDisplay.textContent = `RWY ${activeRwy}`;
+                el.rwyHdgDisplay.textContent = `Heading ${String(rwyHdg).padStart(3, '0')}°`;
+
+                // Wind components
+                const angleRad = (parsed.windDir - rwyHdg) * (Math.PI / 180);
+                headwindKt = Math.round(parsed.windKt * Math.cos(angleRad) * 10) / 10;
+                const rawXw = parsed.windKt * Math.sin(angleRad);
+                const xwAbs = Math.round(Math.abs(rawXw) * 10) / 10;
+
+                if (headwindKt >= 0) {
+                    el.hwDisplay.textContent = `${headwindKt.toFixed(1)} kt`;
+                    el.hwTypeDisplay.textContent = 'Headwind';
+                } else {
+                    el.hwDisplay.textContent = `${Math.abs(headwindKt).toFixed(1)} kt`;
+                    el.hwTypeDisplay.textContent = 'Tailwind';
+                    if (Math.abs(headwindKt) > 10) {
+                        warnings.push(`Tailwind (${Math.abs(headwindKt).toFixed(1)} kt) exceeds POH 10 kt correction limit.`);
+                        critical = true;
+                    }
+                }
+
+                if (xwAbs < 0.1) {
+                    el.xwDisplay.textContent = '0.0 kt';
+                    el.xwDirDisplay.textContent = 'Aligned';
+                } else {
+                    el.xwDisplay.textContent = `${xwAbs.toFixed(1)} kt`;
+                    el.xwDirDisplay.textContent = rawXw > 0 ? 'From RIGHT' : 'From LEFT';
+                }
+            }
+
+            // Visibility & Weather
+            el.visDisplay.textContent = parsed.visibility || '—';
+            el.wxPhenomDisplay.textContent = parsed.wxList.length ? parsed.wxList.join(', ') : 'No sig. weather';
+
+            // Ceiling & Clouds
+            el.cloudsDisplay.textContent = parsed.clouds.length ? `Clouds: ${parsed.clouds.join(' ')}` : 'Clouds: —';
+            if (parsed.ceilingFt !== null) {
+                el.ceilingDisplay.textContent = `${parsed.ceilingFt.toLocaleString()} ft AGL`;
+            } else {
+                el.ceilingDisplay.textContent = 'None reported';
+            }
+
+            // QNH & Pressure Altitude
+            let pa = null;
+            if (parsed.qnhHpa !== null) {
+                el.qnhDisplay.textContent = `${parsed.qnhHpa} hPa`;
+                el.qnhInHgDisplay.textContent = `inHg: ${(parsed.qnhHpa / 33.8639).toFixed(2)}`;
+                pa = Math.round(FIELD_ELEVATION_FT + (1013 - parsed.qnhHpa) * 30);
+                el.paDisplay.textContent = `${pa.toLocaleString()} ft`;
+            } else {
+                el.qnhDisplay.textContent = '—';
+                el.qnhInHgDisplay.textContent = 'inHg: —';
+                el.paDisplay.textContent = '—';
+            }
+
+            // Temp / Dewpoint & Density Altitude
+            if (parsed.oat !== null) {
+                const dewStr = parsed.dew !== null ? `${parsed.dew}°C` : '—';
+                el.tempDewDisplay.textContent = `${parsed.oat}°C / ${dewStr}`;
+                if (pa !== null) {
+                    const isaTemp = 15 - (2 * pa / 1000);
+                    const isaDev = Math.round(parsed.oat - isaTemp);
+                    const da = Math.round(pa + 120 * (parsed.oat - isaTemp));
+                    el.isaDevDisplay.textContent = `ISA ${isaDev >= 0 ? '+' : ''}${isaDev}°C`;
+                    el.daDisplay.textContent = `${da.toLocaleString()} ft`;
+                } else {
+                    el.isaDevDisplay.textContent = 'ISA dev: —';
+                    el.daDisplay.textContent = '—';
+                }
+            } else {
+                el.tempDewDisplay.textContent = '—';
+                el.isaDevDisplay.textContent = 'ISA dev: —';
+                el.daDisplay.textContent = '—';
+            }
+
+            // Aircraft POH Performance
+            if (!ac.hasTables) {
+                el.toDistDisplay.textContent = '—';
+                el.toNoteDisplay.textContent = 'Refer to approved POH';
+                el.ldgDistDisplay.textContent = '—';
+                el.ldgNoteDisplay.textContent = 'Refer to approved POH';
+                warnings.push('INSUFFICIENT PERFORMANCE DATA – REFER TO APPROVED POH.');
+                setAdvisories(warnings, critical);
+                return;
+            }
+
+            // Landing Distance (Ground Roll only)
+            if (pa !== null && parsed.oat !== null) {
+                const ldgRes = interp2D(ac.ldgGR, pa, parsed.oat);
+                let ldgVal = ldgRes.value;
+                if (hasTow && towVal <= ac.maxTow) {
+                    ldgVal *= (towVal / ac.maxTow);
+                }
+                if (headwindKt !== null) ldgVal = applyWindFactor(ldgVal, headwindKt);
+                if (surface === 'grass') ldgVal *= 1.45; // POH dry grass landing ground roll factor (+45%)
+                el.ldgDistDisplay.textContent = `${Math.round(ldgVal).toLocaleString()} ft`;
+                const ldgWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
+                const ldgWeightTag = hasTow && towVal <= ac.maxTow ? ' • Wt corr.' : '';
+                el.ldgNoteDisplay.textContent = (ldgRes.isInterpolated ? 'GR (Interpolated)' : 'GR (Published)') + ldgWeightTag + ldgWindTag;
+            } else {
+                el.ldgDistDisplay.textContent = '—';
+                el.ldgNoteDisplay.textContent = 'Ground Roll only';
+            }
+
+            // Take-off Distance (Ground Roll only)
+            if (hasTow && pa !== null && parsed.oat !== null) {
+                if (towVal > ac.maxTow) {
+                    warnings.push(`TOW (${towVal} lbs) exceeds ${acKey} max takeoff weight of ${ac.maxTow} lbs.`);
+                    critical = true;
+                }
+                const toRes = interpTakeoffGR(ac, towVal, pa, parsed.oat);
+                let toVal = toRes.value;
+                if (headwindKt !== null) toVal = applyWindFactor(toVal, headwindKt);
+                if (surface === 'grass') toVal *= 1.15;
+                el.toDistDisplay.textContent = `${Math.round(toVal).toLocaleString()} ft`;
+                const toWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
+                el.toNoteDisplay.textContent = (toRes.belowMin
+                    ? 'GR (Below 2200 lb — verify POH)'
+                    : (toRes.isInterpolated ? 'GR (Interpolated)' : 'GR (Published)')) + toWindTag;
+                if (toRes.belowMin) {
+                    warnings.push(`TOW (${towVal} lbs) is below the C172S POH table minimum (2,200 lbs) — distance is estimated; verify with approved POH.`);
+                }
+            } else {
+                el.toDistDisplay.textContent = '—';
+                el.toNoteDisplay.textContent = 'Ground Roll only';
+                if (!hasTow && pa !== null && parsed.oat !== null) {
+                    warnings.push('Enter TOW (lbs) to calculate Take-Off Ground Roll.');
+                }
+            }
+
+            if (parsed.oat !== null && (parsed.oat < 0 || parsed.oat > 40)) {
+                warnings.push(`OAT (${parsed.oat}°C) is outside POH table range (0°C–40°C) — values clamped.`);
+            }
+            if (pa !== null && (pa < 0 || pa > 8000)) {
+                warnings.push(`Pressure Altitude (${pa} ft) is outside POH table range (0–8,000 ft) — values clamped.`);
+            }
+
+            setAdvisories(warnings, critical);
+        }
+
+        // Event Listeners
+        el.metarInput.addEventListener('input', updateSheet);
+        el.aircraftSelect.addEventListener('change', updateSheet);
+        el.surfaceSelect.addEventListener('change', updateSheet);
+        el.towInput.addEventListener('input', updateSheet);
+
+        document.getElementById('loadExampleBtn').addEventListener('click', () => {
+            el.metarInput.value = 'METAR SHIRPUR 171230Z 020/03KT 5000HZ NSC 27/11 Q1013 NOSIG=';
+            el.towInput.value = '2014';
+            updateSheet();
+        });
+
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            el.metarInput.value = '';
+            el.towInput.value = '';
+            el.surfaceSelect.value = 'paved';
+            window.history.replaceState({}, '', window.location.pathname);
+            updateSheet();
+        });
+
+        function buildShareUrl() {
+            const url = new URL(window.location.href);
+            const metarVal = el.metarInput.value.trim();
+            const towVal = el.towInput.value.trim();
+            const acVal = el.aircraftSelect.value;
+            const surfVal = el.surfaceSelect.value;
+
+            if (metarVal) url.searchParams.set('metar', metarVal);
+            else url.searchParams.delete('metar');
+
+            if (towVal) url.searchParams.set('tow', towVal);
+            else url.searchParams.delete('tow');
+
+            if (acVal && acVal !== 'C172S') url.searchParams.set('ac', acVal);
+            else url.searchParams.delete('ac');
+
+            if (surfVal && surfVal !== 'paved') url.searchParams.set('surf', surfVal);
+            else url.searchParams.delete('surf');
+
+            return url.toString();
+        }
+
+        function loadFromUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const metarParam = params.get('metar');
+            const towParam = params.get('tow');
+            const acParam = params.get('ac');
+            const surfParam = params.get('surf');
+
+            if (metarParam) el.metarInput.value = metarParam;
+            if (towParam) el.towInput.value = towParam;
+            if (acParam && POH_DB[acParam]) el.aircraftSelect.value = acParam;
+            if (surfParam && (surfParam === 'paved' || surfParam === 'grass')) el.surfaceSelect.value = surfParam;
+        }
+
+        el.shareLinkBtn.addEventListener('click', () => {
+            const shareUrl = buildShareUrl();
+            window.history.replaceState({}, '', shareUrl);
+
+            // Use execCommand fallback for iFrame / restricted clipboard compatibility
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch (err) {
+                copied = false;
+            }
+            document.body.removeChild(tempInput);
+
+            el.shareToast.classList.remove('hidden');
+            el.shareToast.textContent = copied
+                ? `Shareable link copied: ${shareUrl}`
+                : `Shareable link ready (copy manually): ${shareUrl}`;
+        });
+
+        // Initial load: read optional URL params; METAR and TOW start blank otherwise
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromUrlParams();
+            updateSheet();
+        });
+    </script>
+</body>
+</html>
