@@ -28,44 +28,41 @@
             background-color: #dbeafe;
             color: #1d4ed8;
         }
-                <!-- TAKE-OFF DIST. (GR & GR + 50 FT) -->
-                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
-                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">TAKE-OFF DIST.</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR / 50FT</span>
-                </div>
-                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
-                    <span id="toDistDisplay" class="font-mono-num font-extrabold text-base sm:text-lg text-violet-900">—</span>
-                    <span id="toNoteDisplay" class="text-[10px] font-medium text-slate-500">GR &amp; GR + 50 ft</span>
-                </div>
+        .badge-calc {
+            background-color: #dcfce7;
+            color: #15803d;
+        }
+        .badge-user {
+            background-color: #fef3c7;
+            color: #b45309;
+        }
+        .badge-poh {
+            background-color: #ede9fe;
+            color: #6d28d9;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-900 p-3 sm:p-6">
+    <div class="max-w-5xl mx-auto space-y-4">
 
-                <!-- ACCL. STOP (-) -->
-                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
-                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">ACCL. STOP</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold bg-slate-200 text-slate-600">N/A</span>
-                </div>
-                <div class="sheet-cell p-2.5 flex flex-col justify-center items-center min-h-[64px] bg-slate-50">
-                    <span class="font-mono-num font-extrabold text-xl text-slate-500">-</span>
-                </div>
-
-                <!-- LDG DIST. (GR & GR + 50 FT) -->
-                <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
-                    <span class="font-extrabold text-xs sm:text-sm text-slate-900">LDG DIST.</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR / 50FT</span>
-                </div>
-                <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
-                    <span id="ldgDistDisplay" class="font-mono-num font-extrabold text-base sm:text-lg text-violet-900">—</span>
-                    <span id="ldgNoteDisplay" class="text-[10px] font-medium text-slate-500">GR &amp; GR + 50 ft</span>
+        <!-- Top Airport & Sheet Header -->
+        <header class="bg-slate-800 text-white rounded-xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">VAJP • SHIRPUR AIRPORT</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">METAR &amp; Flight Performance Calculator</h1>
-                <p class="text-xs text-slate-300 mt-0.5">Runways: RWY 09 (090°) / RWY 27 (270°) • Field Elevation: <span class="font-mono-num font-semibold text-white">604 ft MSL</span></p>
+                <p class="text-xs text-slate-300 mt-0.5">Runways: RWY 09 (090°) / RWY 27 (270°) • Field Elevation: <span class="font-mono-num font-semibold text-white">600 ft MSL</span></p>
             </div>
             <div class="flex flex-wrap items-center gap-2 no-print">
-                <button id="loadExampleBtn" type="button" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-xs font-bold text-white transition shadow-sm cursor-pointer">
-                    Load Example METAR
-                </button>
-                <button id="shareLinkBtn" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-xs font-bold text-white transition shadow-sm cursor-pointer">
-                    Share Link
-                </button>
                 <button id="clearAllBtn" type="button" class="px-3.5 py-2 rounded-lg bg-slate-600 hover:bg-slate-500 active:bg-slate-700 text-xs font-bold text-white transition shadow-sm cursor-pointer">
                     Clear Sheet
                 </button>
@@ -241,14 +238,14 @@
                     <span class="text-xs font-bold text-slate-700 shrink-0">lbs</span>
                 </div>
 
-                <!-- TAKE-OFF DIST. (GR ONLY) -->
+                <!-- TAKE-OFF DIST. (GR & GR + 50 FT) -->
                 <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
                     <span class="font-extrabold text-xs sm:text-sm text-slate-900">TAKE-OFF DIST.</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR / 50FT</span>
                 </div>
                 <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
-                    <span id="toDistDisplay" class="font-mono-num font-extrabold text-lg text-violet-900">—</span>
-                    <span id="toNoteDisplay" class="text-[10px] font-medium text-slate-500">Ground Roll only</span>
+                    <span id="toDistDisplay" class="font-mono-num font-extrabold text-base sm:text-lg text-violet-900">—</span>
+                    <span id="toNoteDisplay" class="text-[10px] font-medium text-slate-500">GR &amp; GR + 50 ft</span>
                 </div>
 
                 <!-- ACCL. STOP (-) -->
@@ -260,14 +257,14 @@
                     <span class="font-mono-num font-extrabold text-xl text-slate-500">-</span>
                 </div>
 
-                <!-- LDG DIST. (GR ONLY) -->
+                <!-- LDG DIST. (GR & GR + 50 FT) -->
                 <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
                     <span class="font-extrabold text-xs sm:text-sm text-slate-900">LDG DIST.</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR / 50FT</span>
                 </div>
                 <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
-                    <span id="ldgDistDisplay" class="font-mono-num font-extrabold text-lg text-violet-900">—</span>
-                    <span id="ldgNoteDisplay" class="text-[10px] font-medium text-slate-500">Ground Roll only</span>
+                    <span id="ldgDistDisplay" class="font-mono-num font-extrabold text-base sm:text-lg text-violet-900">—</span>
+                    <span id="ldgNoteDisplay" class="text-[10px] font-medium text-slate-500">GR &amp; GR + 50 ft</span>
                 </div>
 
                 <!-- VX -->
@@ -305,12 +302,10 @@
         <!-- Advisory / Safety Warning Banner -->
         <div id="advisoryBox" class="hidden rounded-xl p-3 text-xs sm:text-sm font-medium border space-y-1"></div>
 
-        <!-- Share Link Status Banner -->
-        <div id="shareToast" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900"></div>
-
         <!-- Footer -->
-        <footer class="text-center text-xs text-slate-500 pb-4">
-            Flight-planning aid only. Not a replacement for the approved aircraft POH/AFM or official weather briefing. Always verify figures prior to flight.
+        <footer class="text-center text-xs text-slate-500 pb-4 space-y-1">
+            <div>Flight-planning aid only. Not a replacement for the approved aircraft POH/AFM or official weather briefing. Always verify figures prior to flight.</div>
+            <div class="font-semibold text-slate-700">make sure to give chetas a kiss</div>
         </footer>
     </div>
 
@@ -318,7 +313,7 @@
         // ============================================================
         // 1. AIRPORT CONFIGURATION (SHIRPUR AIRPORT)
         // ============================================================
-        const FIELD_ELEVATION_FT = 604; // Actual Shirpur Airport elevation (ft MSL)
+        const FIELD_ELEVATION_FT = 600; // Actual Shirpur Airport elevation (ft MSL)
         const RWY_HDG = {
             '09': 90,
             '27': 270
@@ -337,56 +332,53 @@
                 maxTow: 2550,
                 hasTables: true,
                 weights: [2200, 2400, 2550],
-                // Figure 5-5: Take-off Distance Ground Roll (ft)
+                // Figure 5-5: Take-off Distance Ground Roll (ft) across [PA][OAT]
                 toGR: {
                     2200: [
-            // Landing Distance (Ground Roll & GR + 50 ft)
-            if (pa !== null && parsed.oat !== null) {
-                const ldgRes = interp2D(ac.ldgGR, pa, parsed.oat);
-                let ldgVal = ldgRes.value;
-                if (hasTow && towVal <= ac.maxTow) {
-                    ldgVal *= (towVal / ac.maxTow);
+                        [680, 730, 785, 845, 910],
+                        [815, 880, 945, 1020, 1100],
+                        [980, 1060, 1145, 1235, 1335],
+                        [1185, 1280, 1385, 1500, 1625],
+                        [1435, 1555, 1685, 1830, 1985]
+                    ],
+                    2400: [
+                        [825, 890, 960, 1035, 1115],
+                        [995, 1075, 1160, 1250, 1350],
+                        [1200, 1300, 1405, 1520, 1645],
+                        [1455, 1575, 1705, 1850, 2005],
+                        [1770, 1920, 2085, 2265, 2460]
+                    ],
+                    2550: [
+                        [960, 1035, 1115, 1205, 1300],
+                        [1160, 1255, 1355, 1465, 1585],
+                        [1405, 1520, 1645, 1785, 1935],
+                        [1710, 1855, 2010, 2180, 2365],
+                        [2090, 2270, 2465, 2680, 2910]
+                    ]
+                },
+                // Figure 5-11: Landing Distance Ground Roll (ft) at 2,550 lbs across [PA][OAT]
+                ldgGR: [
+                    [535, 555, 575, 595, 615],
+                    [570, 590, 610, 635, 655],
+                    [605, 630, 650, 675, 700],
+                    [645, 670, 695, 720, 745],
+                    [690, 715, 740, 770, 800]
+                ],
+                speeds: {
+                    vx: '62 KIAS',
+                    glide: '68 KIAS',
+                    vy: '74 KIAS'
                 }
-                if (headwindKt !== null) ldgVal = applyWindFactor(ldgVal, headwindKt);
-                if (surface === 'grass') ldgVal *= 1.45; // POH dry grass landing ground roll factor (+45%)
-                // C172S POH Figure 5-11 50 ft total landing distance ratio (~1.81x ground roll)
-                const ldgGrRounded = Math.round(ldgVal);
-                const ldg50Rounded = Math.round(ldgVal * 1.81);
-                el.ldgDistDisplay.textContent = `${ldgGrRounded.toLocaleString()} / ${ldg50Rounded.toLocaleString()} ft`;
-                const ldgWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
-                const ldgWeightTag = hasTow && towVal <= ac.maxTow ? ' • Wt corr.' : '';
-                el.ldgNoteDisplay.textContent = (ldgRes.isInterpolated ? 'GR / +50ft (Interp.)' : 'GR / +50ft (Pub.)') + ldgWeightTag + ldgWindTag;
-            } else {
-                el.ldgDistDisplay.textContent = '—';
-                el.ldgNoteDisplay.textContent = 'GR & GR + 50 ft';
-            }
-
-            // Take-off Distance (Ground Roll & GR + 50 ft)
-            if (hasTow && pa !== null && parsed.oat !== null) {
-                if (towVal > ac.maxTow) {
-                    warnings.push(`TOW (${towVal} lbs) exceeds ${acKey} max takeoff weight of ${ac.maxTow} lbs.`);
-                    critical = true;
-                }
-                const toRes = interpTakeoffGR(ac, towVal, pa, parsed.oat);
-                let toVal = toRes.value;
-                if (headwindKt !== null) toVal = applyWindFactor(toVal, headwindKt);
-                if (surface === 'grass') toVal *= 1.15;
-                // C172S POH Figure 5-5 50 ft obstacle clearance ratio (~1.79x ground roll)
-                const toGrRounded = Math.round(toVal);
-                const to50Rounded = Math.round(toVal * 1.79);
-                el.toDistDisplay.textContent = `${toGrRounded.toLocaleString()} / ${to50Rounded.toLocaleString()} ft`;
-                const toWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
-                el.toNoteDisplay.textContent = (toRes.belowMin
-                    ? 'GR / +50ft (<2200 lb)'
-                    : (toRes.isInterpolated ? 'GR / +50ft (Interp.)' : 'GR / +50ft (Pub.)')) + toWindTag;
-                if (toRes.belowMin) {
-                    warnings.push(`TOW (${towVal} lbs) is below the C172S POH table minimum (2,200 lbs) — distance is estimated; verify with approved POH.`);
-                }
-            } else {
-                el.toDistDisplay.textContent = '—';
-                el.toNoteDisplay.textContent = 'GR & GR + 50 ft';
-                if (!hasTow && pa !== null && parsed.oat !== null) {
-                    warnings.push('Enter TOW (lbs) to calculate Take-Off Ground Roll & +50 ft distance.');
+            },
+            // Separate independent aircraft entry for Cessna C172R
+            C172R: {
+                name: 'Cessna C172R',
+                maxTow: 2450,
+                hasTables: false,
+                speeds: {
+                    vx: '60 KIAS',
+                    glide: '65 KIAS',
+                    vy: '73 KIAS'
                 }
             }
         };
@@ -419,8 +411,7 @@
             weatherTrendBadge: document.getElementById('weatherTrendBadge'),
             perfAircraftBadge: document.getElementById('perfAircraftBadge'),
             advisoryBox: document.getElementById('advisoryBox'),
-            shareToast: document.getElementById('shareToast'),
-            shareLinkBtn: document.getElementById('shareLinkBtn'),
+            windDisplay: document.getElementById('windDisplay'),
             windDetailDisplay: document.getElementById('windDetailDisplay'),
             rwyDisplay: document.getElementById('rwyDisplay'),
             rwyHdgDisplay: document.getElementById('rwyHdgDisplay'),
@@ -434,7 +425,6 @@
             cloudsDisplay: document.getElementById('cloudsDisplay'),
             paDisplay: document.getElementById('paDisplay'),
             daDisplay: document.getElementById('daDisplay'),
-
             hwDisplay: document.getElementById('hwDisplay'),
             hwTypeDisplay: document.getElementById('hwTypeDisplay'),
             xwDisplay: document.getElementById('xwDisplay'),
@@ -633,6 +623,7 @@
             const parsed = parseMETAR(el.metarInput.value);
 
             el.perfAircraftBadge.textContent = ac.name;
+
             // Weight-adjust V-speeds when TOW is entered: V = V_max * sqrt(TOW / maxTow)
             const baseVx = parseFloat(ac.speeds.vx);
             const baseVy = parseFloat(ac.speeds.vy);
@@ -676,9 +667,9 @@
                 el.xwDisplay.textContent = '—';
                 el.xwDirDisplay.textContent = 'Direction';
                 el.toDistDisplay.textContent = '—';
-                el.toNoteDisplay.textContent = 'Ground Roll only';
+                el.toNoteDisplay.textContent = 'GR & GR + 50 ft';
                 el.ldgDistDisplay.textContent = '—';
-                el.ldgNoteDisplay.textContent = 'Ground Roll only';
+                el.ldgNoteDisplay.textContent = 'GR & GR + 50 ft';
 
                 setAdvisories([]);
                 return;
@@ -809,7 +800,7 @@
                 return;
             }
 
-            // Landing Distance (Ground Roll only)
+            // Landing Distance (Ground Roll & GR + 50 ft)
             if (pa !== null && parsed.oat !== null) {
                 const ldgRes = interp2D(ac.ldgGR, pa, parsed.oat);
                 let ldgVal = ldgRes.value;
@@ -817,17 +808,19 @@
                     ldgVal *= (towVal / ac.maxTow);
                 }
                 if (headwindKt !== null) ldgVal = applyWindFactor(ldgVal, headwindKt);
-                if (surface === 'grass') ldgVal *= 1.45; // POH dry grass landing ground roll factor (+45%)
-                el.ldgDistDisplay.textContent = `${Math.round(ldgVal).toLocaleString()} ft`;
+                if (surface === 'grass') ldgVal *= 1.45;
+                const ldgGrRounded = Math.round(ldgVal);
+                const ldg50Rounded = Math.round(ldgVal * 1.81);
+                el.ldgDistDisplay.textContent = `${ldgGrRounded.toLocaleString()} / ${ldg50Rounded.toLocaleString()} ft`;
                 const ldgWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
                 const ldgWeightTag = hasTow && towVal <= ac.maxTow ? ' • Wt corr.' : '';
-                el.ldgNoteDisplay.textContent = (ldgRes.isInterpolated ? 'GR (Interpolated)' : 'GR (Published)') + ldgWeightTag + ldgWindTag;
+                el.ldgNoteDisplay.textContent = (ldgRes.isInterpolated ? 'GR / +50ft (Interp.)' : 'GR / +50ft (Pub.)') + ldgWeightTag + ldgWindTag;
             } else {
                 el.ldgDistDisplay.textContent = '—';
-                el.ldgNoteDisplay.textContent = 'Ground Roll only';
+                el.ldgNoteDisplay.textContent = 'GR & GR + 50 ft';
             }
 
-            // Take-off Distance (Ground Roll only)
+            // Take-off Distance (Ground Roll & GR + 50 ft)
             if (hasTow && pa !== null && parsed.oat !== null) {
                 if (towVal > ac.maxTow) {
                     warnings.push(`TOW (${towVal} lbs) exceeds ${acKey} max takeoff weight of ${ac.maxTow} lbs.`);
@@ -837,19 +830,21 @@
                 let toVal = toRes.value;
                 if (headwindKt !== null) toVal = applyWindFactor(toVal, headwindKt);
                 if (surface === 'grass') toVal *= 1.15;
-                el.toDistDisplay.textContent = `${Math.round(toVal).toLocaleString()} ft`;
+                const toGrRounded = Math.round(toVal);
+                const to50Rounded = Math.round(toVal * 1.79);
+                el.toDistDisplay.textContent = `${toGrRounded.toLocaleString()} / ${to50Rounded.toLocaleString()} ft`;
                 const toWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
                 el.toNoteDisplay.textContent = (toRes.belowMin
-                    ? 'GR (Below 2200 lb — verify POH)'
-                    : (toRes.isInterpolated ? 'GR (Interpolated)' : 'GR (Published)')) + toWindTag;
+                    ? 'GR / +50ft (<2200 lb)'
+                    : (toRes.isInterpolated ? 'GR / +50ft (Interp.)' : 'GR / +50ft (Pub.)')) + toWindTag;
                 if (toRes.belowMin) {
                     warnings.push(`TOW (${towVal} lbs) is below the C172S POH table minimum (2,200 lbs) — distance is estimated; verify with approved POH.`);
                 }
             } else {
                 el.toDistDisplay.textContent = '—';
-                el.toNoteDisplay.textContent = 'Ground Roll only';
+                el.toNoteDisplay.textContent = 'GR & GR + 50 ft';
                 if (!hasTow && pa !== null && parsed.oat !== null) {
-                    warnings.push('Enter TOW (lbs) to calculate Take-Off Ground Roll.');
+                    warnings.push('Enter TOW (lbs) to calculate Take-Off Ground Roll & +50 ft distance.');
                 }
             }
 
@@ -869,81 +864,15 @@
         el.surfaceSelect.addEventListener('change', updateSheet);
         el.towInput.addEventListener('input', updateSheet);
 
-        document.getElementById('loadExampleBtn').addEventListener('click', () => {
-            el.metarInput.value = 'METAR SHIRPUR 171230Z 020/03KT 5000HZ NSC 27/11 Q1013 NOSIG=';
-            el.towInput.value = '2014';
-            updateSheet();
-        });
-
         document.getElementById('clearAllBtn').addEventListener('click', () => {
             el.metarInput.value = '';
             el.towInput.value = '';
             el.surfaceSelect.value = 'paved';
-            window.history.replaceState({}, '', window.location.pathname);
             updateSheet();
         });
 
-        function buildShareUrl() {
-            const url = new URL(window.location.href);
-            const metarVal = el.metarInput.value.trim();
-            const towVal = el.towInput.value.trim();
-            const acVal = el.aircraftSelect.value;
-            const surfVal = el.surfaceSelect.value;
-
-            if (metarVal) url.searchParams.set('metar', metarVal);
-            else url.searchParams.delete('metar');
-
-            if (towVal) url.searchParams.set('tow', towVal);
-            else url.searchParams.delete('tow');
-
-            if (acVal && acVal !== 'C172S') url.searchParams.set('ac', acVal);
-            else url.searchParams.delete('ac');
-
-            if (surfVal && surfVal !== 'paved') url.searchParams.set('surf', surfVal);
-            else url.searchParams.delete('surf');
-
-            return url.toString();
-        }
-
-        function loadFromUrlParams() {
-            const params = new URLSearchParams(window.location.search);
-            const metarParam = params.get('metar');
-            const towParam = params.get('tow');
-            const acParam = params.get('ac');
-            const surfParam = params.get('surf');
-
-            if (metarParam) el.metarInput.value = metarParam;
-            if (towParam) el.towInput.value = towParam;
-            if (acParam && POH_DB[acParam]) el.aircraftSelect.value = acParam;
-            if (surfParam && (surfParam === 'paved' || surfParam === 'grass')) el.surfaceSelect.value = surfParam;
-        }
-
-        el.shareLinkBtn.addEventListener('click', () => {
-            const shareUrl = buildShareUrl();
-            window.history.replaceState({}, '', shareUrl);
-
-            // Use execCommand fallback for iFrame / restricted clipboard compatibility
-            const tempInput = document.createElement('input');
-            tempInput.value = shareUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            let copied = false;
-            try {
-                copied = document.execCommand('copy');
-            } catch (err) {
-                copied = false;
-            }
-            document.body.removeChild(tempInput);
-
-            el.shareToast.classList.remove('hidden');
-            el.shareToast.textContent = copied
-                ? `Shareable link copied: ${shareUrl}`
-                : `Shareable link ready (copy manually): ${shareUrl}`;
-        });
-
-        // Initial load: read optional URL params; METAR and TOW start blank otherwise
+        // Initial load: METAR and TOW start blank
         window.addEventListener('DOMContentLoaded', () => {
-            loadFromUrlParams();
             updateSheet();
         });
     </script>
