@@ -57,7 +57,7 @@
         <header class="bg-slate-800 text-white rounded-xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">VAJP • SHIRPUR AIRPORT</span>
+                    <span class="text-xs font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">SHP • SHIRPUR AIRPORT</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight mt-0.5">METAR &amp; Flight Performance Calculator</h1>
                 <p class="text-xs text-slate-300 mt-0.5">Runways: RWY 09 (090°) / RWY 27 (270°) • Field Elevation: <span class="font-mono-num font-semibold text-white">600 ft MSL</span></p>
@@ -80,32 +80,14 @@
             </div>
             <textarea id="metarInput" rows="2" placeholder="Paste raw METAR (e.g. METAR SHIRPUR 171230Z 020/03KT 5000HZ NSC 27/11 Q1013 NOSIG=) to auto-fill the sheet..." class="w-full font-mono-num text-sm bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition resize-none"></textarea>
 
-            <!-- Aircraft & Surface Options -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <!-- Aircraft Option -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
                     <label for="aircraftSelect" class="block text-[11px] font-bold uppercase tracking-wide text-slate-600 mb-1">Aircraft Type</label>
                     <select id="aircraftSelect" class="w-full text-sm font-bold bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                         <option value="C172S" selected>Cessna C172S (Nav III G1000)</option>
                         <option value="C172R">Cessna C172R</option>
                     </select>
-                </div>
-                <div>
-                    <label for="surfaceSelect" class="block text-[11px] font-bold uppercase tracking-wide text-slate-600 mb-1">Runway Surface</label>
-                    <select id="surfaceSelect" class="w-full text-sm font-semibold bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="paved" selected>Paved (Level, Dry)</option>
-                        <option value="grass">Dry Grass (+15% TO / +45% LDG GR)</option>
-                    </select>
-                </div>
-                <div class="flex items-end">
-                    <div class="w-full flex items-center justify-between bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs">
-                        <span class="font-bold text-slate-600 uppercase">Legend:</span>
-                        <div class="flex flex-wrap gap-1">
-                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-metar">METAR</span>
-                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-calc">CALC</span>
-                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-user">USER</span>
-                            <span class="px-1.5 py-0.5 rounded font-bold text-[10px] badge-poh">POH</span>
-                        </div>
-                    </div>
                 </div>
             </div>
         </section>
@@ -257,14 +239,14 @@
                     <span class="font-mono-num font-extrabold text-xl text-slate-500">-</span>
                 </div>
 
-                <!-- LDG DIST. (GR & GR + 50 FT) -->
+                <!-- LDG DIST. (65 KT NORMAL APP, GR & GR + 50 FT) -->
                 <div class="sheet-cell p-2.5 bg-slate-100 flex items-center justify-between">
                     <span class="font-extrabold text-xs sm:text-sm text-slate-900">LDG DIST.</span>
-                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">GR / 50FT</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold badge-poh">65KT • GR/50FT</span>
                 </div>
                 <div class="sheet-cell p-2.5 flex flex-col justify-center min-h-[64px] bg-violet-50/40">
                     <span id="ldgDistDisplay" class="font-mono-num font-extrabold text-base sm:text-lg text-violet-900">—</span>
-                    <span id="ldgNoteDisplay" class="text-[10px] font-medium text-slate-500">GR &amp; GR + 50 ft</span>
+                    <span id="ldgNoteDisplay" class="text-[10px] font-medium text-slate-500">65 kt app • GR &amp; GR + 50 ft</span>
                 </div>
 
                 <!-- VX -->
@@ -304,7 +286,8 @@
 
         <!-- Footer -->
         <footer class="text-center text-xs text-slate-500 pb-4 space-y-1">
-            <div class="font-semibold text-slate-700">SEND PHOTS yours one n only chetas ;)</div>
+            <div>Flight-planning aid only. Not a replacement for the approved aircraft POH/AFM or official weather briefing. Always verify figures prior to flight.</div>
+            <div class="font-semibold text-slate-700">chetas mahto</div>
         </footer>
     </div>
 
@@ -323,6 +306,11 @@
         // ============================================================
         const PA_GRID = [0, 2000, 4000, 6000, 8000];
         const OAT_GRID = [0, 10, 20, 30, 40];
+
+        // Normal approach speed (65 KIAS) vs POH short-field baseline (61 KIAS) scaling factor: (65 / 61)^2
+        const NORMAL_APP_KT = 65;
+        const POH_SHORT_APP_KT = 61;
+        const LDG_65KT_FACTOR = Math.pow(NORMAL_APP_KT / POH_SHORT_APP_KT, 2);
 
         const POH_DB = {
             // Built-in Cessna 172S Nav III (G1000) POH (172SPHBUS-00)
@@ -404,7 +392,6 @@
         const el = {
             metarInput: document.getElementById('metarInput'),
             aircraftSelect: document.getElementById('aircraftSelect'),
-            surfaceSelect: document.getElementById('surfaceSelect'),
             towInput: document.getElementById('towInput'),
             metarStatus: document.getElementById('metarStatus'),
             weatherTrendBadge: document.getElementById('weatherTrendBadge'),
@@ -616,7 +603,6 @@
         function updateSheet() {
             const acKey = el.aircraftSelect.value;
             const ac = POH_DB[acKey];
-            const surface = el.surfaceSelect.value;
             const towVal = parseFloat(el.towInput.value);
             const hasTow = !isNaN(towVal) && towVal > 0;
             const parsed = parseMETAR(el.metarInput.value);
@@ -668,7 +654,7 @@
                 el.toDistDisplay.textContent = '—';
                 el.toNoteDisplay.textContent = 'GR & GR + 50 ft';
                 el.ldgDistDisplay.textContent = '—';
-                el.ldgNoteDisplay.textContent = 'GR & GR + 50 ft';
+                el.ldgNoteDisplay.textContent = '65 kt app • GR & GR + 50 ft';
 
                 setAdvisories([]);
                 return;
@@ -799,24 +785,24 @@
                 return;
             }
 
-            // Landing Distance (Ground Roll & GR + 50 ft)
+            // Landing Distance (Normal 65 kt approach, GR & GR + 50 ft, wind/weight/surface corrected)
+            // Landing Distance (Normal 65 kt approach, GR & GR + 50 ft, wind/weight corrected)
             if (pa !== null && parsed.oat !== null) {
                 const ldgRes = interp2D(ac.ldgGR, pa, parsed.oat);
-                let ldgVal = ldgRes.value;
+                let ldgVal = ldgRes.value * LDG_65KT_FACTOR;
                 if (hasTow && towVal <= ac.maxTow) {
                     ldgVal *= (towVal / ac.maxTow);
                 }
                 if (headwindKt !== null) ldgVal = applyWindFactor(ldgVal, headwindKt);
-                if (surface === 'grass') ldgVal *= 1.45;
                 const ldgGrRounded = Math.round(ldgVal);
                 const ldg50Rounded = Math.round(ldgVal * 1.81);
                 el.ldgDistDisplay.textContent = `${ldgGrRounded.toLocaleString()} / ${ldg50Rounded.toLocaleString()} ft`;
                 const ldgWindTag = headwindKt !== null && Math.abs(headwindKt) >= 0.1 ? ' • Wind corr.' : '';
                 const ldgWeightTag = hasTow && towVal <= ac.maxTow ? ' • Wt corr.' : '';
-                el.ldgNoteDisplay.textContent = (ldgRes.isInterpolated ? 'GR / +50ft (Interp.)' : 'GR / +50ft (Pub.)') + ldgWeightTag + ldgWindTag;
+                el.ldgNoteDisplay.textContent = `65 kt app • GR / +50ft` + ldgWeightTag + ldgWindTag;
             } else {
                 el.ldgDistDisplay.textContent = '—';
-                el.ldgNoteDisplay.textContent = 'GR & GR + 50 ft';
+                el.ldgNoteDisplay.textContent = '65 kt app • GR & GR + 50 ft';
             }
 
             // Take-off Distance (Ground Roll & GR + 50 ft)
@@ -828,7 +814,6 @@
                 const toRes = interpTakeoffGR(ac, towVal, pa, parsed.oat);
                 let toVal = toRes.value;
                 if (headwindKt !== null) toVal = applyWindFactor(toVal, headwindKt);
-                if (surface === 'grass') toVal *= 1.15;
                 const toGrRounded = Math.round(toVal);
                 const to50Rounded = Math.round(toVal * 1.79);
                 el.toDistDisplay.textContent = `${toGrRounded.toLocaleString()} / ${to50Rounded.toLocaleString()} ft`;
@@ -860,13 +845,11 @@
         // Event Listeners
         el.metarInput.addEventListener('input', updateSheet);
         el.aircraftSelect.addEventListener('change', updateSheet);
-        el.surfaceSelect.addEventListener('change', updateSheet);
         el.towInput.addEventListener('input', updateSheet);
 
         document.getElementById('clearAllBtn').addEventListener('click', () => {
             el.metarInput.value = '';
             el.towInput.value = '';
-            el.surfaceSelect.value = 'paved';
             updateSheet();
         });
 
